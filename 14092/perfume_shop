@@ -1,0 +1,87 @@
+-- 1. สร้างฐานข้อมูล (ถ้ายังไม่มี) และเลือกใช้งาน
+CREATE DATABASE IF NOT EXISTS perfume_shop;
+USE perfume_shop;
+
+-- 2. ตั้งค่าการรองรับภาษาไทย
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- =============================================
+-- ส่วนที่ 1: ตารางสมาชิก (Users)
+-- =============================================
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    role VARCHAR(20) DEFAULT 'user' COMMENT 'admin หรือ user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- เพิ่ม Admin
+INSERT INTO users (username, password, email, role) 
+VALUES ('ไข่หวาน', '1234', '67319010044@swdtcmail.com', 'admin');
+
+INSERT INTO users (username, password, email, role) 
+VALUES ('กิ๊ฟซ่าาา', '1234', '67319010053@swdtcmail.com', 'admin');
+
+-- =============================================
+-- ส่วนที่ 2: ตารางสินค้า (Products)
+-- =============================================
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS products;
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    stock INT DEFAULT 100,
+    category VARCHAR(100) DEFAULT 'unisex' COMMENT 'men, women, unisex, best_seller, new',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- เพิ่มสินค้าเริ่มต้น (แยกหมวดหมู่เพศ)
+INSERT INTO products (name, price, image, stock, category) VALUES 
+('กลิ่นฟรุตตี้', 299, 'รูปสินค้า/1.jpg', 99, 'women'),
+('กลิ่นซากุระ', 299, 'รูปสินค้า/2.jpg', 99, 'unisex'),
+('กลิ่นกาแฟ', 289, 'รูปสินค้า/3.jpg', 99, 'men'),
+('น้ำหอมกลิ่น นมสด', 299, 'รูปสินค้า/1767851006_น้ำหอมกลิ่น นมสด.jpg', 100, 'unisex'),
+('น้ำหอมกลิ่น ดอกกุหลาบ', 349, 'รูปสินค้า/1767852260_น้ำหอมกลิ่น ดอกกุหลาบ.jpg', 100, 'women'),
+('น้ำหอมกลิ่น ต้นไม้', 279, 'รูปสินค้า/1767852404_น้ำหอมกลิ่น ต้นไม้.jpg', 100, 'men'),
+('น้ำหอมกลิ่น มิ้น', 259, 'รูปสินค้า/1767852586_น้ำหอมกลิ่น มิ้น.jpg', 100, 'unisex'),
+('น้ำหอมกลิ่นดอกไม้', 319, 'รูปสินค้า/1767852760_น้ำหอมกลิ่นดอกไม้.jpg', 100, 'women'),
+('น้ำหอมกลิ่นช็อกโกแลต', 329, 'รูปสินค้า/1767852854_น้ำหอมกลิ่นช็อกโกแลก.jpg', 100, 'unisex');
+
+-- =============================================
+-- ส่วนที่ 3: ตารางคำสั่งซื้อ (Orders)
+-- =============================================
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    address TEXT NULL COMMENT 'ที่อยู่จัดส่ง',
+    total_price DECIMAL(10,2) NOT NULL,
+    order_details TEXT NOT NULL COMMENT 'เก็บข้อมูลสินค้าเป็น JSON',
+    status VARCHAR(50) DEFAULT 'pending' COMMENT 'pending, paid, shipped',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =============================================
+-- ส่วนที่ 4: ตารางรายการสินค้าในแต่ละ Order (Order Items)
+-- =============================================
+CREATE TABLE order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NULL,
+    product_name VARCHAR(255) NOT NULL COMMENT 'เก็บชื่อสินค้าไว้กันกรณีสินค้าถูกลบ',
+    quantity INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL COMMENT 'ราคาต่อชิ้น ณ ตอนสั่งซื้อ',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
